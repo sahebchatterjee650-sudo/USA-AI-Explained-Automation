@@ -24,4 +24,4 @@ jobs:
         with:
           python-version: "3.11"
       - name: Validate channel configuration
-        run: python -c "import json; json.load(open('config/channel.json', encoding='utf-8')); print('Channel configuration: OK')"
+        run: python -c 'import json; json.load(open("config/channel.json", encoding="utf-8")); print("Channel configuration: OK")'
