@@ -3,12 +3,13 @@ name: Validate project scaffold
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
-      - "config/**"
-      - "docs/**"
-      - "requirements.txt"
-      - ".github/workflows/validate.yml"
+      - config/**
+      - docs/**
+      - requirements.txt
+      - .github/workflows/validate.yml
 
 permissions:
   contents: read
@@ -19,9 +20,11 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
       - name: Validate channel configuration
-        run: python -c 'import json; json.load(open("config/channel.json", encoding="utf-8")); print("Channel configuration: OK")'
+        run: python -m json.tool config/channel.json
