@@ -1,0 +1,4 @@
+# Core pipeline dependencies; pin versions after the first reproducible test.
+requests
+python-dotenv
+Pillow
