@@ -3,6 +3,11 @@ name: Documentary test render (scene 8 search update)
 on:
   push:
     branches: [documentary-pipeline]
+    paths:
+      - "src/documentary.py"
+      - "content/robots_beyond_earth.json"
+      - "footage/catalog.json"
+      - ".github/workflows/documentary.yml"
   workflow_dispatch:
 
 permissions:
