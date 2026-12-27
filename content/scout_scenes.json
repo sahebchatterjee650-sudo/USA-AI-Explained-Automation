@@ -1,0 +1,225 @@
+[
+  {
+    "id": 1,
+    "text": "Space is a dangerous workplace. So NASA builds robots to help.",
+    "subject_terms": [
+      "robot",
+      "robotic",
+      "robotics"
+    ],
+    "context_terms": [],
+    "queries": {
+      "exact": [
+        "NASA space robot"
+      ],
+      "synonym": [
+        "robotics space",
+        "humanoid robot"
+      ],
+      "related": [
+        "robot spacewalk",
+        "planetary rover robot"
+      ]
+    },
+    "alternative": {
+      "text": "Exploring space is risky, and machines can share the work.",
+      "search": "rover testing"
+    }
+  },
+  {
+    "id": 2,
+    "text": "One of them, Robonaut, reached the space station in 2011.",
+    "subject_terms": [
+      "robonaut"
+    ],
+    "context_terms": [],
+    "queries": {
+      "exact": [
+        "Robonaut space station"
+      ],
+      "synonym": [
+        "Robonaut 2",
+        "R2 humanoid"
+      ],
+      "related": [
+        "Robonaut"
+      ]
+    },
+    "alternative": {
+      "text": "Humanoid machines have been studied as helpers for astronauts.",
+      "search": "humanoid robot astronaut"
+    }
+  },
+  {
+    "id": 3,
+    "text": "NASA has tested humanoid robots designed to work in challenging environments.",
+    "subject_terms": [
+      "humanoid",
+      "valkyrie",
+      "robonaut",
+      "bipedal robot"
+    ],
+    "context_terms": [],
+    "queries": {
+      "exact": [
+        "Valkyrie robot",
+        "NASA humanoid robot"
+      ],
+      "synonym": [
+        "R5 humanoid",
+        "bipedal robot"
+      ],
+      "related": [
+        "Robonaut",
+        "dexterous robot"
+      ]
+    },
+    "alternative": {
+      "text": "Engineers test robots before trusting them in difficult places.",
+      "search": "robot testing laboratory"
+    }
+  },
+  {
+    "id": 4,
+    "text": "Inside the station, Astrobee robots fly around and help with routine work.",
+    "subject_terms": [
+      "astrobee",
+      "free-flying robot",
+      "free flying robot",
+      "spheres satellite"
+    ],
+    "context_terms": [],
+    "queries": {
+      "exact": [
+        "Astrobee robot"
+      ],
+      "synonym": [
+        "free flying robot space station",
+        "Astrobee Bumble"
+      ],
+      "related": [
+        "SPHERES satellite station"
+      ]
+    },
+    "alternative": {
+      "text": "Small robots can help crews with routine tasks in orbit.",
+      "search": "space station robot"
+    }
+  },
+  {
+    "id": 5,
+    "text": "On Mars, the Perseverance rover can plan its own path around hazards.",
+    "subject_terms": [
+      "perseverance",
+      "autonav",
+      "mars rover",
+      "curiosity rover"
+    ],
+    "context_terms": [],
+    "queries": {
+      "exact": [
+        "Perseverance AutoNav"
+      ],
+      "synonym": [
+        "Perseverance self driving",
+        "Mars rover autonomous navigation"
+      ],
+      "related": [
+        "Perseverance rover driving",
+        "Mars rover"
+      ]
+    },
+    "alternative": {
+      "text": "Rovers help scientists explore the surface of Mars.",
+      "search": "Mars rover"
+    }
+  },
+  {
+    "id": 6,
+    "text": "Back on Earth, engineers assemble and test these machines with great care.",
+    "subject_terms": [
+      "clean room",
+      "cleanroom",
+      "rover assembly",
+      "engineers assemble",
+      "engineers test"
+    ],
+    "context_terms": [],
+    "queries": {
+      "exact": [
+        "rover clean room engineers"
+      ],
+      "synonym": [
+        "spacecraft assembly cleanroom",
+        "rover assembly"
+      ],
+      "related": [
+        "engineers testing rover"
+      ]
+    },
+    "alternative": {
+      "text": "Every machine is carefully tested before launch.",
+      "search": "spacecraft testing"
+    }
+  },
+  {
+    "id": 7,
+    "text": "Powerful computers help researchers process huge amounts of information.",
+    "subject_terms": [
+      "data center",
+      "data centre",
+      "server",
+      "servers",
+      "server room",
+      "supercomputer",
+      "computer cluster",
+      "supercomputing"
+    ],
+    "context_terms": [],
+    "queries": {
+      "exact": [
+        "data center servers"
+      ],
+      "synonym": [
+        "supercomputer",
+        "server room",
+        "high performance computing"
+      ],
+      "related": [
+        "computer cluster",
+        "NASA Advanced Supercomputing"
+      ]
+    },
+    "alternative": {
+      "text": "Computers help researchers study complex problems.",
+      "search": "computer simulation scientists"
+    }
+  },
+  {
+    "id": 8,
+    "text": "Robotic systems aboard the space station help astronauts handle demanding tasks.",
+    "subject_terms": [
+      "canadarm2",
+      "canadarm",
+      "robotic arm",
+      "dextre"
+    ],
+    "context_terms": [],
+    "queries": {
+      "exact": [
+        "Canadarm2 robotic arm"
+      ],
+      "synonym": [
+        "space station robotic arm",
+        "Dextre robot"
+      ],
+      "related": [
+        "Canadarm spacewalk"
+      ]
+    },
+    "alternative": {
+      "text": "Astronauts and machines can work as a team in orbit.",
+      "search": "astronaut spacewalk robot"
+    }
+  }
+]
