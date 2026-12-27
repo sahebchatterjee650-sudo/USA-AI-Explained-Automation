@@ -100,13 +100,13 @@
       "focus": 0.5
     },
     {
-      "search": "Canadarm2 robotic arm",
-      "must_contain": "canadarm",
+      "search": "International Space Station robotic arm",
+      "must_contain": "space station",
       "tags": [
         "robot-arm",
         "astronaut"
       ],
-      "text": "The goal is not simply to replace explorers. It is to help them go further.",
+      "text": "Robotic systems aboard the space station help astronauts handle demanding tasks.",
       "sources": [
         "nasa",
         "commons"
