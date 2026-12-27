@@ -1,0 +1,49 @@
+name: Footage scout
+
+on:
+  push:
+    branches: [documentary-pipeline]
+    paths:
+      - "src/scout.py"
+      - "content/scout_scenes.json"
+      - "footage/approvals.json"
+      - "footage/library.json"
+      - ".github/workflows/scout.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: footage-scout
+  cancel-in-progress: true
+
+jobs:
+  scout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install requests
+      - name: Scout all scenes
+        run: |
+          python src/scout.py
+          test -s scout_output/scout_report.md
+          test -s scout_output/scout_report.json
+          test -s scout_output/library.json
+      - name: Upload scout report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: footage-scout-report
+          path: scout_output/
+          if-no-files-found: warn
+          retention-days: 14
