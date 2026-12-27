@@ -1,0 +1,69 @@
+{
+  "title": "AI Robots Beyond Earth",
+  "scenes": [
+    {
+      "search": "Robonaut",
+      "must_contain": "robonaut",
+      "tags": ["humanoid-robot", "space"],
+      "text": "Space is a dangerous workplace. So NASA builds robots to help.",
+      "sources": ["nasa", "commons"],
+      "focus": 0.5
+    },
+    {
+      "search": "Robonaut space station",
+      "must_contain": "robonaut",
+      "tags": ["humanoid-robot", "iss"],
+      "text": "One of them, Robonaut, reached the space station in 2011.",
+      "sources": ["nasa", "commons"],
+      "focus": 0.5
+    },
+    {
+      "search": "Valkyrie robot",
+      "must_contain": "valkyrie",
+      "tags": ["humanoid-robot", "lab"],
+      "text": "Valkyrie is a humanoid robot designed for tough environments.",
+      "sources": ["nasa", "commons"],
+      "focus": 0.5
+    },
+    {
+      "search": "Astrobee robot",
+      "must_contain": "astrobee",
+      "tags": ["flying-robot", "iss"],
+      "text": "Inside the station, Astrobee robots fly around and help with routine work.",
+      "sources": ["nasa", "commons"],
+      "focus": 0.5
+    },
+    {
+      "search": "Perseverance AutoNav",
+      "must_contain": "autonav",
+      "tags": ["rover", "autonomy"],
+      "text": "On Mars, the Perseverance rover can plan its own path around hazards.",
+      "sources": ["nasa", "commons"],
+      "focus": 0.5
+    },
+    {
+      "search": "engineers clean room rover",
+      "must_contain": "clean room",
+      "tags": ["scientists", "lab"],
+      "text": "Back on Earth, engineers assemble and test these machines with great care.",
+      "sources": ["nasa", "commons"],
+      "focus": 0.5
+    },
+    {
+      "search": "data center servers",
+      "must_contain": "server",
+      "tags": ["data-center", "computers"],
+      "text": "Powerful computer servers help researchers process huge amounts of information.",
+      "sources": ["commons", "nasa"],
+      "focus": 0.5
+    },
+    {
+      "search": "Canadarm2 robotic arm",
+      "must_contain": "canadarm",
+      "tags": ["robot-arm", "astronaut"],
+      "text": "The goal is not simply to replace explorers. It is to help them go further.",
+      "sources": ["nasa", "commons"],
+      "focus": 0.5
+    }
+  ]
+}
