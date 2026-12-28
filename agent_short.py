@@ -1,21 +1,28 @@
 """Gemini writes a Short; free footage (Commons, NASA, Internet Archive); word-by-word highlighted subtitles."""
-import json, os, re, subprocess, sys, textwrap, wave, requests
+import json, os, re, subprocess, sys, textwrap, time, wave, requests
 
 UA = {"User-Agent": "USA-AI-Explained/1.0 (https://github.com/sahebchatterjee650-sudo/USA-AI-Explained-Automation)"}
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 def gemini(prompt):
-    errors = []
-    for model in ("gemini-3.8-flash", "gemini-3.5-flash-lite"):
-        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=180,
-                          json={"contents": [{"parts": [{"text": prompt}]}],
-                                "generationConfig": {"responseMimeType": "application/json"}})
-        if r.ok:
-            parts = r.json()["candidates"][0]["content"]["parts"]
-            return json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))
-        errors.append(f"{model}: {r.status_code} {r.text[:300]}")
-    sys.exit("Gemini failed\n" + "\n".join(errors))
+    """Try several free models; if all are busy or out of quota, wait and try again."""
+    errors = {}
+    for wait in (0, 60, 180):
+        time.sleep(wait)
+        for model in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"):
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                  headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=180,
+                                  json={"contents": [{"parts": [{"text": prompt}]}],
+                                        "generationConfig": {"responseMimeType": "application/json"}})
+                if r.ok:
+                    parts = r.json()["candidates"][0]["content"]["parts"]
+                    return json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))
+                errors[model] = f"{r.status_code} {r.text[:300]}"
+            except (requests.RequestException, ValueError, KeyError) as e:
+                errors[model] = str(e)[:300]
+            print(f"{model} unavailable, trying next", flush=True)
+    sys.exit("Gemini failed\n" + "\n".join(f"{m}: {e}" for m, e in errors.items()))
 
 def write_script():
     done = open("topics.txt").read() if os.path.exists("topics.txt") else ""
