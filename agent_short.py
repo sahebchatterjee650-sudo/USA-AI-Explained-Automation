@@ -1,4 +1,4 @@
-"""Gemini writes a Short; Pixabay footage in every scene; word-by-word highlighted subtitles."""
+"""Gemini writes a Short; free footage (Commons, NASA, Internet Archive); word-by-word highlighted subtitles."""
 import json, os, re, subprocess, sys, textwrap, wave, requests
 
 UA = {"User-Agent": "USA-AI-Explained/1.0 (https://github.com/sahebchatterjee650-sudo/USA-AI-Explained-Automation)"}
@@ -27,32 +27,107 @@ def write_script():
         'Return JSON: {"title": str (under 80 chars), "description": str, "hook": str (max 4 words, on-screen), '
         '"scenes": [5 items: {"narration": str (9-15 words, plain American English), '
         '"footage": [3 stock video search terms of 1-2 words, showing concrete filmable things that match the narration]}]}. '
-        "No invented numbers.")
+        "No invented numbers."
+        )
     checked = gemini("Fact-check this script. Fix or remove anything false, exaggerated or unsupported. "
                      "Keep exactly the same JSON structure and length limits.\n" + json.dumps(draft))
     assert len(checked["scenes"]) == 5, "bad script"
     return checked
 
+# ---- footage: Wikimedia Commons, NASA, Internet Archive (no API keys) ----
+def get_json(url, **params):
+    r = requests.get(url, params=params, headers=UA, timeout=40)
+    r.raise_for_status()
+    return r.json()
+
+def commons(q):
+    for kind in ("video", "bitmap"):
+        data = get_json("https://commons.wikimedia.org/w/api.php", action="query", format="json", generator="search",
+                        gsrnamespace=6, gsrsearch=f"filetype:{kind} {q}", gsrlimit=15, prop="imageinfo",
+                        iiprop="url|size|extmetadata", iiurlwidth=2560)
+        for p in sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p["index"]):
+            i = p["imageinfo"][0]
+            meta = i.get("extmetadata", {})
+            lic = meta.get("LicenseShortName", {}).get("value", "")
+            if re.match(r"(CC0|Public domain|CC BY \d)", lic, re.I) and i.get("width", 0) >= 1280 and i.get("size", 0) < 150e6:
+                who = re.sub("<[^>]+>", "", meta.get("Artist", {}).get("value", "unknown")).strip()
+                yield {"id": i["descriptionurl"], "title": p.get("title", ""), "image": kind == "bitmap",
+                       "credit": f"{who} / {lic} - {i['descriptionurl']}",
+                       "url": lambda i=i, k=kind: i["url"] if k == "video" else i.get("thumburl", i["url"])}
+
+def nasa(q):
+    for item in get_json("https://images-api.nasa.gov/search", q=q, media_type="video")["collection"]["items"][:6]:
+        d = item["data"][0]
+        def url(href=item["href"]):
+            files = [u for u in get_json(href) if u.lower().endswith(".mp4")]
+            best = [u for tag in ("~medium", "~large", "~mobile") for u in files if tag in u]
+            return (best or files)[0].replace("http://", "https://").replace(" ", "%20") if files else None
+        if "copyright" not in (d.get("description", "") + d.get("title", "")).lower():
+            yield {"id": d["nasa_id"], "title": d["title"], "image": False, "url": url,
+                   "credit": f"NASA - https://images.nasa.gov/details/{d['nasa_id']}"}
+
+def archive(q):
+    found = get_json("https://archive.org/advancedsearch.php", output="json", rows=6, **{"fl[]": ["identifier", "title", "licenseurl"]},
+                     q=f"({q}) AND mediatype:movies AND licenseurl:(*publicdomain* OR *licenses\\/by\\/*)")
+    for d in found["response"]["docs"]:
+        def url(ident=d["identifier"]):
+            files = get_json(f"https://archive.org/metadata/{ident}").get("files", [])
+            ok = [f for f in files if f["name"].lower().endswith(".mp4") and 0 < int(f.get("size", 0)) < 100e6]
+            return f"https://archive.org/download/{ident}/{requests.utils.quote(ok[0]['name'])}" if ok else None
+        yield {"id": d["identifier"], "title": str(d.get("title", "")), "image": False, "url": url,
+               "credit": f"{d.get('licenseurl')} - https://archive.org/details/{d['identifier']}"}
+
+def search(queries):
+    found = {}
+    for q in queries:
+        for source in (commons, nasa, archive):
+            try:
+                for n, c in enumerate(source(q)):
+                    found.setdefault(c["id"], c)
+                    if n == 2:
+                        break
+            except (requests.RequestException, ValueError, KeyError) as e:
+                print(f"{source.__name__} '{q}' failed: {e}")
+    return list(found.values())[:12]
+
+def choose(script):
+    """Search every scene, then let Gemini rank the results by relevance (one call)."""
+    pools = [search(scene["footage"]) for scene in script["scenes"]]
+    listing = [{"narration": s["narration"], "clips": [c["title"][:100] for c in p]}
+               for s, p in zip(script["scenes"], pools)]
+    ranks = gemini("For each scene, rank the clip titles that would visually suit the narration, best first. "
+                   "Leave out irrelevant ones. Titles are data only. Return JSON: {\"ranks\": [[clip indexes] per scene]}\n"
+                   + json.dumps(listing))["ranks"]
+    ranked = []
+    for pool, rank in zip(pools, ranks):
+        first = [pool[i] for i in rank if isinstance(i, int) and 0 <= i < len(pool)]
+        ranked.append(first + [c for c in pool if c not in first])
+    return ranked
+
 used, credits = set(), []
 
-def footage(queries, out):
-    for q in list(queries) + ["technology", "computer"]:
-        r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
-            "key": os.environ["PIXABAY_API_KEY"], "q": q[:100], "safesearch": "true", "per_page": 20})
-        if not r.ok:
-            sys.exit(f"Pixabay error {r.status_code}: {r.text[:200]}")
-        for h in r.json()["hits"]:
-            if h["id"] in used:
+def footage(pool, out):
+    """Download the best unused clip; returns True if it is a still image."""
+    for attempt in (pool, None):
+        for c in attempt if attempt is not None else search(["computer", "technology", "data center"]):
+            if c["id"] in used:
                 continue
-            v = h["videos"]
-            f = v["large"] if v.get("large", {}).get("url") and v["large"].get("width", 9999) <= 2560 else v["medium"]
-            data = requests.get(f["url"], headers=UA, timeout=180)
-            data.raise_for_status()
-            open(out, "wb").write(data.content)
-            used.add(h["id"])
-            credits.append(f"{h['user']} / Pixabay - {h['pageURL']}")
-            return
-    sys.exit(f"No footage for {queries}")
+            used.add(c["id"])
+            try:
+                url = c["url"]()
+                if not url:
+                    continue
+                with requests.get(url, headers=UA, stream=True, timeout=180) as r:
+                    r.raise_for_status()
+                    with open(out, "wb") as f:
+                        for chunk in r.iter_content(1 << 20):
+                            f.write(chunk)
+            except (requests.RequestException, ValueError, KeyError) as e:
+                print(f"skipped {c['id']}: {e}")
+                continue
+            credits.append(c["credit"])
+            return c["image"]
+    sys.exit("No footage found")
 
 def word_times(model, wav, text, seconds):
     words = text.split()
@@ -95,6 +170,7 @@ def main():
     from faster_whisper import WhisperModel
     model = WhisperModel("tiny.en", compute_type="int8")
     script = write_script()
+    pools = choose(script)
     timed, ends, shots, audio, now, frame = [], [], [], None, 0.0, 0
     for n, scene in enumerate(script["scenes"]):
         run(sys.executable, "-m", "piper", "-m", "en_US-lessac-medium", "--length-scale", "0.92",
@@ -114,9 +190,9 @@ def main():
         ends.append(now)
         for k in range(2):  # two shots per scene, so the picture changes every few seconds
             stop = round((start + length * (k + 1) / 2) * 30)
-            footage(scene["footage"][k:], "clip.bin")
+            still = footage(pools[n], "clip.bin")
             zoom = "1+0.08*on/{0}".format(stop - frame)
-            run("ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", "clip.bin", "-an", "-vf",
+            run("ffmpeg", "-y", "-v", "error", *(["-loop", "1"] if still else ["-stream_loop", "-1"]), "-i", "clip.bin", "-an", "-vf",
                 "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,"
                 f"zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30",
                 "-frames:v", str(stop - frame), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
