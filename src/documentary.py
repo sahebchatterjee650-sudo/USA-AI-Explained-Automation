@@ -96,6 +96,6 @@ def main():
     def srt_time(t):
         ms=round(t*1000); h,ms=divmod(ms,3600000); m,ms=divmod(ms,60000); sec,ms=divmod(ms,1000)
         return f"{h:02d}:{m:02d}:{sec:02d},{ms:03d}"
-    (OUT/"subtitles.srt").write_text("".join(f"{i}\\n{srt_time(x)} --> {srt_time(y)}\\n{z}\\n\\n" for i,(x,y,z) in enumerate(cues,1)),encoding="utf-8")
+    (OUT/"subtitles.srt").write_text("".join(f"{i}\n{srt_time(x)} --> {srt_time(y)}\n{z}\n\n" for i,(x,y,z) in enumerate(cues,1)),encoding="utf-8")
     print(f"VERIFIED {video.name}: {actual:.2f}s, 1080x1920, audio+video, {len(entries)} approved clips.")
 if __name__=="__main__": main()
