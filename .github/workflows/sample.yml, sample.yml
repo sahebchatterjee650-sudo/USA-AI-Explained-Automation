@@ -1,0 +1,22 @@
+name: Make sample
+on: workflow_dispatch
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install piper-tts requests
+      - run: python -m piper.download_voices en_US-lessac-medium
+      - run: python make_sample.py
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample
+          path: |
+            sample.mp4
+            credits.txt
