@@ -138,7 +138,11 @@ def footage(pool, out):
 
 def word_times(model, wav, text, seconds):
     words = text.split()
-    heard = [w for seg in model.transcribe(wav, word_timestamps=True, language="en")[0] for w in seg.words]
+    import numpy as np  # pass samples directly, so faster-whisper never opens the file through PyAV
+    with wave.open(wav) as f:
+        rate, pcm = f.getframerate(), np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16)
+    samples = np.interp(np.arange(0, len(pcm), rate / 16000), np.arange(len(pcm)), pcm / 32768).astype(np.float32)
+    heard = [w for seg in model.transcribe(samples, word_timestamps=True, language="en")[0] for w in seg.words]
     if len(heard) == len(words):
         return [(w, h.start) for w, h in zip(words, heard)]
     total, t, out = sum(len(w) + 1 for w in words), 0.0, []
