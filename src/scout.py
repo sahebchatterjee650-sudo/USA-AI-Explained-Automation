@@ -71,11 +71,25 @@ def commons(query):
 
 
 def relevance(c, scene):
-    def hits(text):
-        return sum(len(re.findall(rf"\b{re.escape(t)}s?\b", text.lower())) for t in scene["subject_terms"])
-    title, keys, desc = hits(c["title"]), hits(c["keywords"]), hits(c["description"])
-    # clear if named in title or keywords, or discussed more than once in the description
-    return 5 * title + 3 * keys + min(desc, 3) if (title or keys or desc >= 2) else 0
+    """Require a meaningful match in title/keywords; descriptions alone are too noisy."""
+    title = c["title"].lower()
+    keys = c["keywords"].lower()
+    desc = c["description"].lower()
+    terms = [t.lower() for t in scene["subject_terms"]]
+    # Generic words must not satisfy a scene that has a named/specific subject.
+    generic = {"robot", "robotic", "robotics", "server", "servers", "computer"}
+    specific = [t for t in terms if t not in generic]
+    title_hits = [t for t in terms if re.search(rf"\\b{re.escape(t)}s?\\b", title)]
+    key_hits = [t for t in terms if re.search(rf"\\b{re.escape(t)}s?\\b", keys)]
+    desc_hits = [t for t in terms if re.search(rf"\\b{re.escape(t)}s?\\b", desc)]
+    strong_title = [t for t in title_hits if t not in generic]
+    strong_keys = [t for t in key_hits if t not in generic]
+    # If specific scene terms exist, require one of them in title/keywords.
+    if specific and not (strong_title or strong_keys):
+        return 0
+    if not specific and not (title_hits or key_hits):
+        return 0
+    return 8 * len(title_hits) + 4 * len(key_hits) + min(len(desc_hits), 2)
 
 
 def rights(c):
