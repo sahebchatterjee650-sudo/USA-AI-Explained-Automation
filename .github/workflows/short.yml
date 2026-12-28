@@ -1,0 +1,31 @@
+name: Make short
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install piper-tts requests pillow
+      - run: python -m piper.download_voices en_US-lessac-medium
+      - run: python agent_short.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: |
+            short.mp4
+            post.txt
+      - name: Remember the topic
+        run: |
+          git config user.name "video-agent"
+          git config user.email "actions@users.noreply.github.com"
+          git add topics.txt
+          git commit -m "Add used topic"
+          git push
