@@ -11,7 +11,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
-      - run: pip install piper-tts requests faster-whisper
+      - run: pip install piper-tts requests faster-whisper pillow
       - run: python -m piper.download_voices en_US-lessac-medium
       - run: python agent_short.py
         env:
@@ -20,7 +20,9 @@ jobs:
         with:
           name: short
           path: |
-            short.mp4
+            *.mp4
+            !shot*.mp4
+            !card.mp4
             post.txt
       - name: Remember the topic
         run: |
