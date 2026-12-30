@@ -13,8 +13,8 @@ H = {}
 
 def login():
     r = requests.post("https://oauth2.googleapis.com/token", timeout=30, data={
-        "client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"],
-        "refresh_token": os.environ["YT_REFRESH_TOKEN"], "grant_type": "refresh_token"})
+        "client_id": os.environ["YT_CLIENT_ID"].strip(), "client_secret": os.environ["YT_CLIENT_SECRET"].strip(),
+        "refresh_token": os.environ["YT_REFRESH_TOKEN"].strip(), "grant_type": "refresh_token"})
     if not r.ok:
         sys.exit(f"YouTube login failed: {r.text}")
     H["Authorization"] = "Bearer " + r.json()["access_token"]
