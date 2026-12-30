@@ -1,0 +1,37 @@
+name: YouTube manager
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 1,7,13,19 * * *"
+concurrency: youtube-manager
+permissions:
+  contents: write
+jobs:
+  manage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install piper-tts requests faster-whisper pillow
+      - run: python -m piper.download_voices en_US-lessac-medium
+      - run: python youtube_agent.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          PER_DAY: ${{ vars.PER_DAY }}
+      - name: Save topics and report
+        if: always()
+        run: |
+          git config user.name "video-agent"
+          git config user.email "actions@users.noreply.github.com"
+          for f in topics.txt report.md; do [ -f $f ] && git add $f; done
+          git diff --cached --quiet && exit 0
+          git commit -m "Update topics and report"
+          git pull --rebase --autostash
+          git push
