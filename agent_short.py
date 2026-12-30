@@ -134,6 +134,8 @@ def fetch(c, out):
                 f.write(chunk)
     return True
 
+MIN_CLIPS = 5  # a video with fewer different pictures looks frozen
+
 GENERIC = {"AI": ["typing", "smartphone", "computer", "server"], "Mystery": ["ocean", "forest", "night sky", "old map"]}
 
 def own_clips(text="", limit=20):
@@ -178,7 +180,7 @@ def choose(script):
     """Every scene gets real video: its best match, or else safe general footage from the same niche."""
     scenes = script["scenes"]
     generic = GENERIC["AI" if script["niche"].startswith("AI") else "Mystery"]
-    wanted = [(scene["footage"], 4) for scene in scenes] + [([script.get("subject", "")] + generic, 10)]
+    wanted = [(scene["footage"], 6) for scene in scenes] + [([script.get("subject", "")] + generic, 12)]
     seen, clips = set(), {}
     for group, (queries, limit) in enumerate(wanted):
         got = 0
@@ -219,17 +221,21 @@ def choose(script):
         sys.exit("No safe footage this run. Run again, or add your own videos to the clips/ folder")
     def score(k, n):
         return float(judged[k][n]) if n < len(judged[k]) else 0.0
-    related = [k for k in judged if max(map(float, judged[k] or [0])) >= 5]
-    if not related:
-        sys.exit("No footage related to this story was found. Run again for another topic, or add videos to clips/")
-    times, chosen = dict.fromkeys(related, 0), []
+    related = [k for k in judged if max(map(float, judged[k] or [0])) >= 4]
+    if len(related) < MIN_CLIPS:
+        with open("topics.txt", "a") as f:  # skip this topic next time
+            f.write(script["title"] + "\n")
+        sys.exit(f"Only {len(related)} different clips fit this story (need {MIN_CLIPS}). Video not made")
+    times, chosen, previous = dict.fromkeys(related, 0), [], None
     for n in range(len(scenes)):
-        fitting = [k for k in related if score(k, n) >= 5] or related  # else reuse a clip related to the story
-        picks = sorted(fitting, key=lambda k: score(k, n) - 4 * times[k], reverse=True)[:2]
-        for k in picks:
-            times[k] += 1
-        print(f"scene {n + 1}: clips {picks}, scores {[score(k, n) for k in picks]}")
-        chosen.append([clips[k] for k in picks])
+        picks = []
+        for _ in range(2):  # an unused clip always beats a used one; never the same clip twice in a row
+            best = max((k for k in related if k != previous), key=lambda k: (-times[k], score(k, n)))
+            picks.append(dict(clips[best], use=times[best]))
+            times[best] += 1
+            previous = best
+        chosen.append(picks)
+    print(f"{sum(t > 0 for t in times.values())} different clips used in this video")
     return chosen
 
 credits = []
@@ -302,7 +308,7 @@ def main():
             stop = round((start + length * (k + 1) / 2) * 30)
             count = stop - frame
             c = approved[k % len(approved)]
-            source = ["-loop", "1"] if c["image"] else ["-stream_loop", "-1", "-ss", str(c["start"])]
+            source = ["-loop", "1"] if c["image"] else ["-stream_loop", "-1", "-ss", str(c["start"] + 3 * (c["use"] % 2))]
             source += ["-i", c["media"]]
             if c["credit"] not in credits:
                 credits.append(c["credit"])
@@ -311,9 +317,10 @@ def main():
                 frame_filter = ("split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
                                 "boxblur=30[bg];[b]scale=960:900:force_original_aspect_ratio=decrease:flags=neighbor[fg];"
                                 "[bg][fg]overlay=(W-w)/2:(H-h)/2-180")
+            zoom = f"1.14-0.12*on/{count}" if (len(shots) % 2) else f"1+0.12*on/{count}"
             run("ffmpeg", "-y", "-v", "error", *source, "-an", "-vf",
                 frame_filter + ",setsar=1,fps=30,"
-                f"zoompan=z='1+0.08*on/{count}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30",
+                f"zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30",
                 "-frames:v", str(count), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
                 "-pix_fmt", "yuv420p", f"shot{len(shots)}.mp4")
             shots.append(f"file 'shot{len(shots)}.mp4'")
