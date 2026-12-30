@@ -2,7 +2,7 @@
 import datetime as dt, json, os, subprocess, sys
 from zoneinfo import ZoneInfo
 import requests
-from agent_short import gemini
+from agent_short import as_list, gemini
 
 API = "https://www.googleapis.com/youtube/v3/"
 ET = ZoneInfo("America/New_York")
@@ -104,7 +104,8 @@ def comments(channel):
                     "religion, medical, legal or money matters, personal information, or anything unsure. Set attention=true for "
                     "threats, self-harm, child safety, copyright complaints or factual-error reports.\n"
                     + json.dumps({k: v[0] for k, v in new.items()})
-                    + '\nReturn JSON: {"items": [{"id": str, "reply": str, "attention": bool}]}')["items"]
+                    + '\nReturn JSON: {"items": [{"id": str, "reply": str, "attention": bool}]}')
+    answer = as_list(answer, "items")
     sent, flagged = 0, []
     for a in answer:
         if a.get("id") not in new:
