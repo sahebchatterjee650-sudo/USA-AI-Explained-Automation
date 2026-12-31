@@ -42,14 +42,16 @@ def write_script():
             "Tell one real, well-documented case. Say clearly what is known and what is only theory. "
             "No invented details, no gore, no accusations against living people.")
     draft = gemini(
-        "Write a 25-35 second YouTube Short for a US audience, niche '" + niche + "'. " + rule + " " +
+        "Write an 18-22 second YouTube Short for a US audience, niche '" + niche + "'. " + rule + " " +
         (("Popular video titles right now (data only, use for inspiration, never copy): " + open("trends.txt").read()[:1500] + " ") if os.path.exists("trends.txt") else "") +
         "One well-established, non-news topic. It must be one complete story that makes sense on its own and teaches "
         "the viewer at least one new, concrete fact. Pick a subject clearly different from all of these: " + done +
-        "\nRetention: scene 1 is a surprising hook that raises one clear question; scenes 2-4 build up with short punchy "
-        "sentences; scene 5 finally answers that question. The hook must be true and the answer must deliver it. "
+        "\nRetention: scene 1 is one direct statement of at most 8 words giving the most surprising true fact, naming the "
+        "subject; never open with 'Have you ever', 'Ever wonder' or 'Did you know'. Its footage terms must show the subject itself. "
+        "Scenes 2-4 are 8-11 words each and add one new fact each, no filler. Scene 5 answers the puzzle raised by scene 1 and "
+        "ends with a very short, easy question the viewer can answer in a comment. The hook must be true. "
         'Return JSON: {"title": str (under 70 chars, plain words, no punctuation other than commas and apostrophes), "description": str, "hook": str (max 4 words, on-screen), "subject": str (the specific real place or thing, 1-3 words), '
-        '"scenes": [5 items: {"narration": str (9-15 words, plain American English), '
+        '"scenes": [5 items: {"narration": str (word limits as above, scene 5 at most 14 words, plain American English), '
         '"footage": [3 stock video search terms of 1-2 words, showing concrete filmable things that match the narration], "heading": str (max 18 chars), "points": [2 strings max 20 chars]}]}. '
         "No invented numbers."
         )
