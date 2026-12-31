@@ -132,6 +132,37 @@ def competitors():
                 lines.append(f"- {v['statistics'].get('viewCount', 0)} views: {v['snippet']['title']}")
     return lines or ["Add channel handles like @name to competitors.txt"]
 
+def analyst(playlist):
+    """Which videos work? Feeds the winners back into topic choice and lists what needs your eyes."""
+    videos = [v for v in uploads(playlist, 50) if v["status"]["privacyStatus"] == "public"]
+    if not videos:
+        return ["ekhono kono public video nei"]
+    kept = {}
+    end = dt.date.today()
+    r = requests.get("https://youtubeanalytics.googleapis.com/v2/reports", headers=H, timeout=60, params={
+        "ids": "channel==MINE", "startDate": str(end - dt.timedelta(days=28)), "endDate": str(end), "dimensions": "video",
+        "metrics": "views,averageViewPercentage", "sort": "-views", "maxResults": 50})
+    if r.ok:
+        kept = {row[0]: row[2] for row in r.json().get("rows", [])}
+    ranked = sorted(videos, key=lambda v: -int(v["statistics"].get("viewCount", 0)))
+    lines = []
+    for v in ranked[:10]:
+        seen = f", gorhe {kept[v['id']]:.0f}% dekheche" if v["id"] in kept else ""
+        lines.append(f"- {v['statistics'].get('viewCount', 0)} views{seen}: {v['snippet']['title']}")
+    weak = [v["snippet"]["title"] for v in videos if kept.get(v["id"], 100) < 50]
+    if weak:
+        lines.append("Shuru durbol (ordhek-er age chole jacche): " + "; ".join(weak[:5]))
+    if not r.ok:
+        lines.append(f"(watch percentage pawa jay ni, {r.status_code}: YouTube Analytics API permission lagbe)")
+    best = " | ".join(v["snippet"]["title"] for v in ranked[:3])
+    old = open("trends.txt").read() if os.path.exists("trends.txt") else ""
+    open("trends.txt", "w").write("Our own most viewed (make more on similar themes): " + best + " || " + old)
+    return lines
+
+def rejected(playlist):
+    return [f"- {v['snippet']['title']}: {v['status'].get('rejectionReason', 'failed')}" for v in uploads(playlist, 50)
+            if v["status"].get("uploadStatus") in ("rejected", "failed")]
+
 def attempt(label, job, fallback):
     try:
         return job()
@@ -144,6 +175,7 @@ def main():
     me = yt("channels", part="contentDetails,statistics", mine="true")["items"][0]
     playlist = me["contentDetails"]["relatedPlaylists"]["uploads"]
     trending = attempt("trends", trends, [])
+    results = attempt("analyst", lambda: analyst(playlist), ["porte parini"])
     scheduled, problems = [], []
     for when in list(free_slots(taken_slots(playlist)))[:PER_RUN]:
         if os.path.exists("meta.json"):
@@ -170,6 +202,8 @@ def main():
                f"Subscribers: {me['statistics'].get('subscriberCount', '?')}, views: {me['statistics'].get('viewCount', '?')}",
                f"Tomorrow: {ready} of {PER_DAY} slots filled", "", "## Scheduled in this run"] + (scheduled or ["none"])
               + ["", "## Problems"] + (problems or ["none"]) + ["", f"## Comments: {sent} replies, look at these:"] + (flagged or ["none"])
+              + ["", "## Kon video cholche"] + results
+              + ["", "## YouTube bad diyeche"] + (attempt("check", lambda: rejected(playlist), []) or ["none"])
               + ["", "## Competitors"] + attempt("competitors", competitors, ["could not read"]))
     open("report.md", "w").write("\n".join(report) + "\n")
     print("\n".join(report))
