@@ -13,7 +13,7 @@ def gemini(prompt, pictures=()):
         for model in (names[::-1] if pictures else names):
             try:
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                  headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=180,
+                                  headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=90,
                                   json={"contents": [{"parts": [{"text": prompt}] + [x for label, path in pictures for x in (
                                       {"text": label}, {"inline_data": {"mime_type": "image/jpeg",
                                        "data": base64.b64encode(open(path, "rb").read()).decode()}})]}],
@@ -125,18 +125,18 @@ def fetch(c, out):
     url = c["url"]()
     if not url:
         return False
-    size = 0
-    with requests.get(url, headers=UA, stream=True, timeout=120) as r:
+    size, started = 0, time.time()
+    with requests.get(url, headers=UA, stream=True, timeout=20) as r:
         r.raise_for_status()
         with open(out, "wb") as f:
-            for chunk in r.iter_content(1 << 20):
+            for chunk in r.iter_content(1 << 18):
                 size += len(chunk)
-                if size > 80e6:
+                if size > 60e6 or time.time() - started > 45:  # skip huge or slow files
                     return False
                 f.write(chunk)
     return True
 
-MIN_CLIPS = 5  # a video with fewer different pictures looks frozen
+MIN_CLIPS = 4  # a video with fewer different pictures looks frozen
 
 GENERIC = {"AI": ["typing", "smartphone", "computer", "server"], "Mystery": ["ocean", "forest", "night sky", "old map"]}
 
@@ -169,11 +169,11 @@ def candidate(c, key):
             media = f"still{key}.jpg"
         if not c["image"]:
             length = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                                    "-of", "csv=p=0", media]).decode().strip())
+                                                    "-of", "csv=p=0", media], timeout=60).decode().strip())
             start = max(0.0, min(length * 0.2, length - 6))
         run("ffmpeg", "-y", "-v", "error", *(["-loop", "1"] if c["image"] else ["-ss", str(start)]), "-t", "6",
             "-i", media, "-vf", "fps=1/2,scale=320:-2,tile=3x1", "-frames:v", "1", strip)
-    except (requests.RequestException, subprocess.CalledProcessError, OSError, ValueError, KeyError) as e:
+    except (requests.RequestException, subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError, ValueError, KeyError) as e:
         print(f"  skipped {c['id']}: {e}")
         return None
     return dict(c, media=media, start=start, strip=strip)
@@ -281,7 +281,7 @@ def subtitles(timed, ends, hook):
     open("subs.ass", "w").write(head + "\n".join(lines) + "\n")
 
 def run(*cmd, **kw):
-    subprocess.run(cmd, check=True, **kw)
+    subprocess.run(cmd, check=True, timeout=420, **kw)  # nothing may hang for ever
 
 def main():
     from faster_whisper import WhisperModel
