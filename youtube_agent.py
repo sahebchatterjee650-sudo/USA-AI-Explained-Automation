@@ -1,5 +1,5 @@
 """Channel manager: keeps US time slots filled, uploads with SEO, answers safe comments, watches competitors."""
-import datetime as dt, json, os, subprocess, sys
+import datetime as dt, json, os, subprocess, sys, time
 from zoneinfo import ZoneInfo
 import requests
 from agent_short import as_list, gemini
@@ -176,13 +176,19 @@ def main():
     playlist = me["contentDetails"]["relatedPlaylists"]["uploads"]
     trending = attempt("trends", trends, [])
     results = attempt("analyst", lambda: analyst(playlist), ["porte parini"])
-    scheduled, problems = [], []
+    scheduled, problems, started = [], [], time.time()
     for when in list(free_slots(taken_slots(playlist)))[:PER_RUN]:
+        if time.time() - started > 3600:   # finish the report well before GitHub cancels the job
+            break
         if os.path.exists("meta.json"):
             os.remove("meta.json")
         topics = open("topics.txt").read() if os.path.exists("topics.txt") else ""
-        made = subprocess.run([sys.executable, "agent_short.py"])
-        if made.returncode or not os.path.exists("meta.json"):
+        try:
+            code = subprocess.run([sys.executable, "-u", "agent_short.py"], timeout=1500).returncode
+        except subprocess.TimeoutExpired:
+            code = "timeout"
+            print("video took over 25 minutes, skipped", flush=True)
+        if code or not os.path.exists("meta.json"):
             problems.append(f"video for {when:%b %d %H:%M} ET was not made")
             continue
         meta = json.load(open("meta.json"))
