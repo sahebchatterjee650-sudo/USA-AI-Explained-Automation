@@ -1,24 +1,23 @@
-# Channel report, 2027-01-01 03:48 ET
+# Channel report, 2027-01-01 05:45 ET
 Subscribers: 1, views: 2526
-Tomorrow: 0 of 6 slots filled
+Tomorrow: 1 of 6 slots filled
 
 ## Scheduled in this run
-- Jan 01 15:00 ET: The 1908 Tunguska Event: What Caused the Massive Airburst? https://youtu.be/Mg8Dv8GlY4Q
-- Jan 01 18:00 ET: How Hard Drives Store Data Using Magnetic Fields https://youtu.be/dqexaWyWbQ8
-- Jan 01 21:00 ET: The 1925 Ghost Blimp: Navy Airship Landed With No Crew https://youtu.be/jJ1QNcne_rs
+- Jan 02 09:00 ET: Why Video Calls Flip Your Face: The Mirror View Explained https://youtu.be/lFa_L0WL7C8
+- Jan 02 13:00 ET: Why Camera Lenses Have A Tiny Red Ring https://youtu.be/hAnB0Ow3Glw
 
 ## Problems
-none
+video for Jan 02 11:00 ET was not made
 
 ## Comments: 0 replies, look at these:
 none
 
 ## Kon video cholche
-- 1122 views: Why Washington Forests Make Strange Noises at Night
-- 1091 views: Why QR Codes Have Three Squares in the Corners
+- 1327 views: Why Washington Forests Make Strange Noises at Night
+- 1197 views: Why QR Codes Have Three Squares in the Corners
+- 753 views: Why Hard Drives Make That Clicking Noise
 - 309 views: The Abandoned Schooner Found on Diamond Shoals
 - 140 views: Boy Finds Roman Silver Coins With Metal Detector
-- 7 views: Why Hard Drives Make That Clicking Noise
 (watch percentage pawa jay ni, 403: YouTube Analytics API permission lagbe)
 
 ## YouTube bad diyeche
