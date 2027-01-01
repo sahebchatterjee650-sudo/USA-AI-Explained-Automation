@@ -1,23 +1,28 @@
-# Channel report, 2027-01-01 05:45 ET
-Subscribers: 1, views: 2526
-Tomorrow: 1 of 6 slots filled
+# Channel report, 2027-01-01 16:35 ET
+Subscribers: 3, views: 3829
+Tomorrow: 2 of 6 slots filled
 
 ## Scheduled in this run
-- Jan 02 09:00 ET: Why Video Calls Flip Your Face: The Mirror View Explained https://youtu.be/lFa_L0WL7C8
-- Jan 02 13:00 ET: Why Camera Lenses Have A Tiny Red Ring https://youtu.be/hAnB0Ow3Glw
+none
 
 ## Problems
 video for Jan 02 11:00 ET was not made
+video for Jan 02 15:00 ET was not made
+video for Jan 02 18:00 ET was not made
 
 ## Comments: 0 replies, look at these:
 none
 
 ## Kon video cholche
-- 1327 views: Why Washington Forests Make Strange Noises at Night
-- 1197 views: Why QR Codes Have Three Squares in the Corners
-- 753 views: Why Hard Drives Make That Clicking Noise
+- 1332 views: Why Washington Forests Make Strange Noises at Night
+- 1193 views: Why QR Codes Have Three Squares in the Corners
+- 1142 views: The Antikythera Mechanism: Ancient Greek Computer Explained
+- 1049 views: The Bombing and Demolition of the Georgia Guidestones
+- 955 views: Why Hard Drives Make That Clicking Noise
+- 592 views: The 1908 Tunguska Event: What Caused the Massive Airburst?
+- 435 views: Why Microwave Ovens Use 2.45 Gigahertz Explained
 - 309 views: The Abandoned Schooner Found on Diamond Shoals
-- 140 views: Boy Finds Roman Silver Coins With Metal Detector
+- 133 views: Boy Finds Roman Silver Coins With Metal Detector
 (watch percentage pawa jay ni, 403: YouTube Analytics API permission lagbe)
 
 ## YouTube bad diyeche
