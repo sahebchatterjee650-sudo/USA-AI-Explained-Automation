@@ -1,22 +1,24 @@
-# Channel report, 2026-12-31 15:34 ET
-Subscribers: 0, views: 2535
-Tomorrow: 1 of 6 slots filled
+# Channel report, 2027-01-01 03:48 ET
+Subscribers: 1, views: 2526
+Tomorrow: 0 of 6 slots filled
 
 ## Scheduled in this run
-- Jan 01 09:00 ET: The Antikythera Mechanism: Ancient Greek Computer Explained https://youtu.be/LYGh7VqQfIA
+- Jan 01 15:00 ET: The 1908 Tunguska Event: What Caused the Massive Airburst? https://youtu.be/Mg8Dv8GlY4Q
+- Jan 01 18:00 ET: How Hard Drives Store Data Using Magnetic Fields https://youtu.be/dqexaWyWbQ8
+- Jan 01 21:00 ET: The 1925 Ghost Blimp: Navy Airship Landed With No Crew https://youtu.be/jJ1QNcne_rs
 
 ## Problems
-video for Dec 31 18:00 ET was not made
-video for Jan 01 11:00 ET was not made
+none
 
 ## Comments: 0 replies, look at these:
 none
 
 ## Kon video cholche
-- 1120 views: Why Washington Forests Make Strange Noises at Night
+- 1122 views: Why Washington Forests Make Strange Noises at Night
 - 1091 views: Why QR Codes Have Three Squares in the Corners
-- 308 views: The Abandoned Schooner Found on Diamond Shoals
-- 4 views: Why Hard Drives Make That Clicking Noise
+- 309 views: The Abandoned Schooner Found on Diamond Shoals
+- 140 views: Boy Finds Roman Silver Coins With Metal Detector
+- 7 views: Why Hard Drives Make That Clicking Noise
 (watch percentage pawa jay ni, 403: YouTube Analytics API permission lagbe)
 
 ## YouTube bad diyeche
