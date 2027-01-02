@@ -1,5 +1,6 @@
 """Gemini writes a Short; free footage (Commons, NASA, Internet Archive); word-by-word highlighted subtitles."""
 import base64, json, os, re, subprocess, sys, textwrap, time, wave, requests
+from src.verify import sources, problems
 
 UA = {"User-Agent": "USA-AI-Explained/1.0 (https://github.com/sahebchatterjee650-sudo/USA-AI-Explained-Automation)"}
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -34,7 +35,7 @@ def as_list(answer, key):
     found = answer if isinstance(answer, list) else answer.get(key, [answer] if "id" in answer else [])
     return [x for x in found if isinstance(x, dict)]
 
-def write_script():
+def draft_script():
     done = open("topics.txt").read() if os.path.exists("topics.txt") else ""
     # take turns between the two niches
     niche = ("AI & Technology Explained", "Mystery & Untold Stories")[len(done.splitlines()) % 2]
@@ -53,13 +54,29 @@ def write_script():
         'Return JSON: {"title": str (under 70 chars, plain words, no punctuation other than commas and apostrophes), "description": str, "hook": str (max 4 words, on-screen), "subject": str (the specific real place or thing, 1-3 words), '
         '"scenes": [5 items: {"narration": str (word limits as above, scene 5 at most 14 words, plain American English), '
         '"footage": [3 stock video search terms of 1-2 words, showing concrete filmable things that match the narration], "heading": str (max 18 chars), "points": [2 strings max 20 chars]}]}. '
-        "No invented numbers."
+        "No invented numbers. Write all years and numbers as digits."
         )
     checked = gemini("Fact-check this script. Fix or remove anything false, exaggerated or unsupported. "
                      "Keep exactly the same JSON structure and length limits.\n" + json.dumps(draft))
     assert len(checked["scenes"]) == 5, "bad script"
     checked["niche"] = niche
     return checked
+
+def write_script():
+    """Try 3 scripts; only one that passes the two-source check is used."""
+    for attempt in range(3):
+        script = draft_script()
+        try:
+            texts = sources(script.get("subject", "") + " " + script["title"], UA)
+            bad = problems(script, texts, gemini)
+        except (requests.RequestException, KeyError, ValueError) as e:
+            bad = [str(e)]
+        if not bad:
+            return script
+        print("Script rejected:", *bad, sep="\n  ", flush=True)
+        with open("topics.txt", "a") as f:
+            f.write(script["title"] + "\n")
+    sys.exit("No script passed the fact check. Video not made")
 
 # ---- footage: Wikimedia Commons, NASA, Internet Archive (no API keys) ----
 def get_json(url, **params):
@@ -137,6 +154,7 @@ def fetch(c, out):
     return True
 
 MIN_CLIPS = 4  # a video with fewer different pictures looks frozen
+MIN_FIT = 6  # out of 10: how well a clip must match the line it is shown under
 
 GENERIC = {"AI": ["typing", "smartphone", "computer", "server"], "Mystery": ["ocean", "forest", "night sky", "old map"]}
 
@@ -223,21 +241,25 @@ def choose(script):
         sys.exit("No safe footage this run. Run again, or add your own videos to the clips/ folder")
     def score(k, n):
         return float(judged[k][n]) if n < len(judged[k]) else 0.0
-    related = [k for k in judged if max(map(float, judged[k] or [0])) >= 4]
-    if len(related) < MIN_CLIPS:
-        with open("topics.txt", "a") as f:  # skip this topic next time
-            f.write(script["title"] + "\n")
-        sys.exit(f"Only {len(related)} different clips fit this story (need {MIN_CLIPS}). Video not made")
-    times, chosen, previous = dict.fromkeys(related, 0), [], None
-    for n in range(len(scenes)):
+    chosen, times, previous = [], dict.fromkeys(judged, 0), None
+    for n, scene in enumerate(scenes):
+        good = [k for k in judged if score(k, n) >= MIN_FIT]
+        if not good:  # no matching footage for this line: do not publish
+            with open("topics.txt", "a") as f:
+                f.write(script["title"] + "\n")
+            sys.exit(f"No matching footage for: {scene['narration']} Video not made")
         picks = []
-        for _ in range(2):  # an unused clip always beats a used one; never the same clip twice in a row
-            best = max((k for k in related if k != previous), key=lambda k: (-times[k], score(k, n)))
+        for _ in range(2):
+            pool = [k for k in good if k != previous] or good
+            best = max(pool, key=lambda k: (-times[k], score(k, n)))
             picks.append(dict(clips[best], use=times[best]))
             times[best] += 1
             previous = best
         chosen.append(picks)
-    print(f"{sum(t > 0 for t in times.values())} different clips used in this video")
+    used = sum(t > 0 for t in times.values())
+    if used < MIN_CLIPS:
+        sys.exit(f"Only {used} different matching clips (need {MIN_CLIPS}). Video not made")
+    print(f"{used} different clips used in this video")
     return chosen
 
 credits = []
