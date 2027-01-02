@@ -1,4 +1,4 @@
-# Channel report, 2027-01-02 13:27 ET
+# Channel report, 2027-01-02 14:00 ET
 Subscribers: 3, views: 8166
 Tomorrow: 0 of 6 slots filled
 
@@ -20,7 +20,7 @@ none
 - 1063 views: The Bombing and Demolition of the Georgia Guidestones
 - 958 views: Why Hard Drives Make That Clicking Noise
 - 940 views: The 1908 Tunguska Event: What Caused the Massive Airburst?
-- 777 views: Why Video Calls Flip Your Face: The Mirror View Explained
+- 897 views: Why Video Calls Flip Your Face: The Mirror View Explained
 - 429 views: Why Microwave Ovens Use 2.45 Gigahertz Explained
 - 377 views: The 1925 Ghost Blimp: Navy Airship Landed With No Crew
 - 309 views: The Abandoned Schooner Found on Diamond Shoals
