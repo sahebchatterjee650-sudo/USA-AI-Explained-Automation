@@ -1,13 +1,14 @@
-# Channel report, 2027-01-02 02:25 ET
-Subscribers: 3, views: 3829
+# Channel report, 2027-01-02 03:22 ET
+Subscribers: 3, views: 6596
 Tomorrow: 0 of 6 slots filled
 
 ## Scheduled in this run
-- Jan 02 11:00 ET: The Truth Behind the Anjikuni Lake Legend https://youtu.be/EVijFBD-umc
-- Jan 02 18:00 ET: Why Modern Hard Drives Are Filled With Helium https://youtu.be/-ln3xJzvAYA
+none
 
 ## Problems
 video for Jan 02 15:00 ET was not made
+video for Jan 02 21:00 ET was not made
+video for Jan 03 09:00 ET was not made
 
 ## Comments: 0 replies, look at these:
 none
@@ -15,7 +16,7 @@ none
 ## Kon video cholche
 - 1335 views: Why Washington Forests Make Strange Noises at Night
 - 1194 views: Why QR Codes Have Three Squares in the Corners
-- 1178 views: The Antikythera Mechanism: Ancient Greek Computer Explained
+- 1179 views: The Antikythera Mechanism: Ancient Greek Computer Explained
 - 1067 views: The Bombing and Demolition of the Georgia Guidestones
 - 958 views: Why Hard Drives Make That Clicking Noise
 - 945 views: The 1908 Tunguska Event: What Caused the Massive Airburst?
